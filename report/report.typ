@@ -102,7 +102,8 @@ What was built: #recheck.len() delivered layouts, all clean in DRC and matching 
 #real.len() new cells with which the six required designs map to
 #total.new_best_um2 #um2 instead of #total.baseline_best_um2 #um2, #total.reduction_percent% smaller, every
 mapping proven equivalent by ABC (#f("results/table5_best_real.csv")).
-The saving is small, and @area explains why. The generator gives every function of up to four inputs a
+The saving is small and smaller than what the order of the cells in the library file moves the total
+by; @area explains both. The generator gives every function of up to four inputs a
 network (#f("results/networks.txt")), but of the #cover.len() classes of four-input functions it draws
 #placed.len() of the #tried.len() it was tried on (#f("results/coverage.csv")), which is the main limit of
 the work.
@@ -682,19 +683,33 @@ alone, `risc8` and `pic16` share
 (#f("results/hd/per_design.txt")). The functions a design repeats come from how it was written and
 synthesized, not from the instruction set it implements.
 
+#let noise = "/results/hd/mapper_noise.txt"
 *How firm the number is.* The total moves by
 #fix(float(total.baseline_best_um2) - float(total.new_best_um2), 1) #um2, about
 #fix((float(total.baseline_best_um2) - float(total.new_best_um2)) / float(real.at(0).real_um2), 0) cells of
-eight sites. Single steps are within the mapper's own variation: adding a cell changes choices elsewhere,
-so #raw("cpu8") with script B grows by
-#fix(-float(t5.find(r => r.design == "cpu8" and r.script == "B").reduction_percent), 2)% with the new cells,
-and the step that adds `f0eef` lowers the total although no final mapping holds an instance of it
-(@final). The 30% experiment agrees: making `f2b` 30% smaller raises its use from
+eight sites. The mapper moves it by more. Mapped twice from the same file a design has the same area
+(#grab(noise, "identical in (\\d+ of \\d+) mappings") mappings), but when only the order of the cell
+groups in the Liberty file changes, and no cell does, script A's area changes on
+#grab(noise, "depends on the order: script A (\\d+ of \\d+)") designs and script B's on
+#grab(noise, "depends on the order: script A \\d+ of \\d+, script B (\\d+ of \\d+)"). Over
+#grab(noise, "changes: (\\d+) orders") orders the best-of-both total spreads by
+#fix(grab(noise, "(?m)^\\s+reduced\\s.*spread ([\\d.]+) um2"), 1) #um2
+(#grab(noise, "(?m)^\\s+reduced\\s.*spread [\\d.]+ um2 \\(([\\d.]+)%\\)")%) on the reduced library and by
+#fix(grab(noise, "(?m)^\\s+real\\s.*spread ([\\d.]+) um2"), 1) #um2 with the final set. Over every pair of
+orders the saving runs from #fix(grab(noise, "pairs of orders: (-?[\\d.]+) to"), 0) to
+#fix(grab(noise, "pairs of orders: -?[\\d.]+ to (-?[\\d.]+) um2"), 0) #um2 and is positive in
+#grab(noise, "positive in (\\d+ of \\d+)") (#f("results/hd/mapper_noise.txt")). The saving of Table 5
+is therefore not larger than the variation the cell order alone causes, and on the handout's metric
+neither its size nor its sign is established. Each cell's own step (@final) is inside the spread as well:
+#grab(noise, "cells flagged: (\\d+ of \\d+)") are flagged, and none is dropped, because the same runs
+cannot show a cell useless either. Script B does not depend on the order, and alone it saves
+#grab(noise, "script B alone.*\\(([\\d.]+)%\\)")%: the one comparison here that this variation does not
+touch, and not the handout's metric. The 30% experiment agrees that the total is insensitive: making `f2b`
+30% smaller raises its use from
 #grab("/results/hd/sensitivity_30_real.txt", "used (\\d+) times before") to
 #grab("/results/hd/sensitivity_30_real.txt", "(\\d+) times after") instances and lowers the total by only
 #fix(float(grab("/results/hd/sensitivity_30_real.txt", "with the new cells ([\\d.]+)")) - float(grab("/results/hd/sensitivity_30_real.txt", "30% smaller ([\\d.]+)")), 1)
-#um2 (#f("results/hd/sensitivity_30_real.txt")). The sign of the result is supported by every design; its
-second digit is not.
+#um2 (#f("results/hd/sensitivity_30_real.txt")).
 
 == Frequency against saving (Option 2) <freq>
 
@@ -744,8 +759,10 @@ knows nothing of diffusion breaks, met1 or the middle band, which is where real 
 delivery is by area alone; no cell has more than one drive strength.
 *The two scripts* map for area with a relaxed delay target: the worst delay is whatever the chosen
 cells give (@ppa), and nothing in the selection would stop a cell that saves area and costs timing.
-*The mappings* were compared on six designs, with one run each; no variation between runs was measured,
-so a difference of a few cells between two libraries cannot be told from the mapper's noise (@area).
+*The mappings* were compared on six designs and the saving is inside the variation that the order of
+the cells in the library file causes with script A (@area). The selection was not run again on more
+designs or with a metric free of that variation, so the final set is the set the handout's method gives,
+not a set shown to save area.
 
 *The environment.* The version stamps in the appendix are those of the machine that built this report.
 Its ngspice binary is not the one that characterized the committed Liberty files, so those files were
