@@ -1,5 +1,5 @@
 commit,date,ai_trailer,cited_by,subject
-e8e94e6,2026-12-08,Claude Code/Claude Fable 5.2,,Name the commit of MS-006 and refresh the audit
+babaecd,2026-12-08,Claude Code/Claude Fable 5.2,,Name the commit of MS-006 and refresh the audit
 0430f28,2026-12-08,Claude Code/Claude Fable 5.2,MS-006,Check the AI logs' cross-references and audit commit trailers
 7920f61,2026-12-08,Claude Code/Claude Fable 5.2,MS-005,Commit the evidence the README refers to
 502e44e,2026-12-08,Claude Code/Claude Fable 5.2,MS-004,Keep test runs off committed files and put versions on record
