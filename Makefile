@@ -11,7 +11,7 @@ TUT2     ?=
 ROUNDS   ?= 2
 PER_ROUND ?= 3
 
-.PHONY: setup check test all real full demo demo2 loop clean table5 gls gls-real
+.PHONY: setup check test all real full demo demo2 loop clean table5 gls gls-real report
 
 PDK      ?= $(firstword $(wildcard $(PDK_ROOT)/sky130A $(PDK_ROOT)/ciel/sky130/versions/*/sky130A))
 PY       := .venv/bin/python
@@ -147,6 +147,10 @@ gls:              ## gate-level simulation of SPM and the multiplier: make gls T
 gls-real:         ## the same with the real-cell library (after make real)
 	@test -n "$(TUT2)" -a -n "$(TUT4)" || (echo "usage: make gls-real TUT2=... TUT4=..."; exit 1)
 	$(PY) -m src.hd.gls --tut2 "$(TUT2)" --tut4 "$(TUT4)" --real
+
+report:           ## report/report.pdf and report/ai_report.pdf from their sources and results/ (needs typst)
+	$(PY) src/ai_log_check.py > /dev/null     # the counts the AI report reads
+	$(PY) src/report_build.py
 
 clean:            ## removes build/ only; cells/ and results/ are committed outputs
 	rm -rf build
