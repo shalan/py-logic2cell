@@ -1,4 +1,5 @@
 commit,date,ai_trailer,cited_by,subject
+567084c,2026-12-09,Claude Code/Claude Fable 5.2,MS-013,"Record what a build takes, add a search limit, and measure the limits over every cell (#8)"
 137ba63,2026-12-08,Claude Code/Claude Fable 5.2,,Name the commit of MS-012 and rebuild the reports
 120b281,2026-12-08,Claude Code/Claude Fable 5.2,MS-012,"Measure leakage with the typical-leakage models, and explain the +379% entry (#13)"
 5868ab2,2026-12-08,Claude Code/Claude Fable 5.2,,Name the commit of MS-011 and rebuild the reports
