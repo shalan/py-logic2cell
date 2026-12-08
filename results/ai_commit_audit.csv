@@ -1,5 +1,5 @@
 commit,date,ai_trailer,cited_by,subject
-6334d61,2026-12-08,Claude Code/Claude Fable 5.2,MS-007,Build the two reports from results/
+f18cd99,2026-12-08,Claude Code/Claude Fable 5.2,M2-010 M2-012 M2-013 MS-007,Build the two reports from results/
 9b1e631,2026-12-08,Claude Code/Claude Fable 5.2,,Refresh the AI log report at the commit it names
 babaecd,2026-12-08,Claude Code/Claude Fable 5.2,,Name the commit of MS-006 and refresh the audit
 0430f28,2026-12-08,Claude Code/Claude Fable 5.2,MS-006,Check the AI logs' cross-references and audit commit trailers
