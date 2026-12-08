@@ -183,10 +183,10 @@ library, showed the fault.
   [2. Every number comes from a file the flow wrote],
   [Tables and logs are in #f("results/"); the README names the file behind each number; both reports are
     compiled from those files and hold no result typed by hand (#f("report/lib.typ")).],
-  [The slides once said that every function tried builds; a sweep then showed that
-    #rows("/results/coverage.csv").filter(r => r.status == "placed").len() of
-    #rows("/results/coverage.csv").len() classes do (Y-M03). The claim was the assistant's summary and had no
-    file behind it.],
+  [The slides once said that every function tried builds; a sweep then showed that of
+    #rows("/results/coverage.csv").len() classes only the
+    #rows("/results/coverage.csv").filter(r => r.stages == "1" and r.status == "placed").len() that are one
+    stage did (Y-M03). The claim was the assistant's summary and had no file behind it.],
   [3. Every check fails on a broken case],
   [Each check has a case built to break it (technical report, section 4.1); a broken case that does not
     fail is itself a test failure.],
