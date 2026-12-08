@@ -89,11 +89,12 @@ slowest arc differs from HD's by +0.1% (inv_1), +0.2% (nand2_1), +1.8% (nor2_1),
 Liberty (median 3.40%, Characterization), so none of these differences is a measured gain or loss.
 
 Use: in the round trip of section 3.3, ABC picks our cell from the whole reduced library for 24 of the
-31 delivered cells that have a Liberty file (`results/round_trip.csv`). The other seven do not pass
+32 delivered cells that have a Liberty file (`results/round_trip.csv`). The other eight do not pass
 the round trip as the handout defines it. They are equivalent and usable when ABC is given nothing
 else ("forced only"), but HD covers each function more cheaply: with its own smaller cell for
 o21ai_1, o22ai_1, a31oi_1, maj3_1 and xor2_1, and with two or three HD cells for or_and_maj (15.01
-against our 16.27 um2) and for f0eef (13.76 against 18.77 um2), a cell of Option 2's final set. Mapped onto HD
+against our 16.27 um2) and for f0eef (13.76 against 18.77 um2), a cell of Option 2's final set. The
+eighth is nor3_1_stack, the stack-sized nor3 of the sizing experiment, 12.51 um2 against HD's 5.00. Mapped onto HD
 plus our cells, SPM uses 33 of them, 31 of them Option 2's candidate f077f, passes Tutorial 4's
 testbench, and times at 0.9161 ns worst path against 0.7728 ns with HD alone
 (`results/design_use.txt`, `results/spm_design_level.txt`): our cells make SPM slower, which is the

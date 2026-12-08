@@ -1,8 +1,11 @@
 """Run DRC, extraction, LVS and RC-LVS again on the delivered cells, from the files in cells/.
 
-    python -m src.cell.recheck [cell ...]
+    python -m src.cell.recheck [--save] [--seed] [cell ...]
         -> build/recheck/<name>/      the extracted netlists and the Magic and Netgen logs
         -> results/recheck.csv        each result beside the one in cells/<name>/report.json
+        --save: the extracted netlists into cells/<name>/, as src.cell.build does for a new cell
+        --seed: build/cells/<name>/ filled from build/recheck/<name>/ where it does not exist, so the steps
+                that read a built cell (deliver, characterize) run on a clean checkout without a rebuild
 
 For when a check changes: every committed cell is checked with the current code without building it again.
 built_with is the stamp in the cell's response (the commit at build time; before "-dirty" was added it
@@ -27,6 +30,16 @@ ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "build/recheck"
 OUT = ROOT / "results/recheck.csv"
 KEYS = ("drc", "lvs", "rc_lvs")
+
+
+EXTRACTED = {"_lvs.spice": "cell_extracted.spice", "_pex.spice": "cell_extracted_rc.spice"}
+
+
+def save_extracted(work: Path, name: str, out: Path) -> None:
+    """The two netlists Magic extracted, beside the layout: devices only (what LVS compares), and with
+    the wiring's resistors and capacitors (what RC-LVS and the simulations read)."""
+    for suffix, target in EXTRACTED.items():
+        shutil.copy(work / f"{name}{suffix}", out / target)
 
 
 def recheck(name: str) -> dict:
@@ -54,12 +67,18 @@ def recheck(name: str) -> dict:
     return row
 
 
-def main(names: list[str]) -> int:
+def main(argv: list[str]) -> int:
+    save, seed = "--save" in argv, "--seed" in argv
+    names = [a for a in argv if not a.startswith("--")]
     names = names or sorted(p.parent.name for p in (ROOT / "cells").glob("*/cell.gds"))
     rows = []
     for name in names:
         rows.append(recheck(name))
         print(rows[-1], flush=True)
+        if save and rows[-1]["lvs"] == rows[-1]["rc_lvs"] == "match":
+            save_extracted(WORK / name, name, ROOT / "cells" / name)
+        if seed and not (ROOT / "build/cells" / name).exists():
+            shutil.copytree(WORK / name, ROOT / "build/cells" / name)
     columns = ["cell", *KEYS, "lvs_vs_hd", *(f"{k}_committed" for k in (*KEYS, "lvs_vs_hd")), "same",
                "built_with", "checked_with"]
     OUT.parent.mkdir(parents=True, exist_ok=True)
