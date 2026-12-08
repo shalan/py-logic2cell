@@ -1,4 +1,5 @@
 commit,date,ai_trailer,cited_by,subject
+2d037a9,2026-12-08,Claude Code/Claude Fable 5.2,,Name the commit of MS-009 and rebuild the reports
 443157b,2026-12-08,Claude Code/Claude Fable 5.2,MS-009,"Measure why four cells are wider than HD's, and correct the report (#9)"
 4108778,2026-12-08,Claude Code/Claude Fable 5.2,,Name the commit of MS-008 and rebuild the reports
 828791d,2026-12-08,Claude Code/Claude Fable 5.2,MS-008,"Give every 4-input function a network, and draw those that can be routed"

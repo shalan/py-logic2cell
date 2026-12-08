@@ -439,14 +439,22 @@ Table 1 of the handout is reproduced exactly, and the test that holds its number
       ppa-t.filter(r => r.design == p.at(0) and r.library == "real").sorted(key: r => float(r.area_um2)).first().ours_instances)).flatten(),
   ),
   caption: [Worst path and power before and after the final set, by OpenSTA on the smaller of the two
-    mappings of each design (#f("results/hd/ppa.txt"), #f("results/hd/ppa.csv")). Power is at a 10 ns clock and
-    an activity of 0.1 on every net.],
+    mappings of each design (#f("results/hd/ppa.txt"), #f("results/hd/ppa.csv")). Every data input has a driving
+    cell (#raw(grab("/results/hd/ppa.txt", "driving cell sky130_fd_sc_hd__(\\w+),"))), every output
+    #grab("/results/hd/ppa.txt", "output load ([\\d.]+) fF") fF and the clock a transition of
+    #grab("/results/hd/ppa.txt", "and transition ([\\d.]+) ns") ns, as in Tutorial 4. Power is at a 10 ns clock
+    and an activity of 0.1 on every net.],
 ) <ppa>
 
 Total power changes by #grab("/results/hd/ppa.txt", "mW \\(([-+][\\d.]+)%\\)")%. Worst delay rises on
-#ppa.filter(p => float(p.at(4)) > 0).len() of the #ppa.len() designs; the large change on #raw("risc8") comes
-with #ppa-t.filter(r => r.design == "risc8" and r.library == "real").sorted(key: r => float(r.area_um2)).first().ours_instances
-new cells among several thousand, so it is a different mapping and not an effect of the cells.
+#ppa.filter(p => float(p.at(4)) > 0).len() of the #ppa.len() designs and falls on the others. Both scripts
+map for area, so the worst delay is whatever the chosen cells give, and a change is the new cells' timing
+only where they are on the path: a cell of ours is on the worst path of
+#grab("/results/hd/ppa_delay.txt", "cell of ours on the worst path of the real library: (\\d+ of \\d+)")
+designs, and on #grab("/results/hd/ppa_delay.txt", "within the scripts' change: (\\d+ of \\d+)") the change
+is smaller than the change from script A to script B on the unchanged library
+(#f("results/hd/ppa_delay.txt")). The largest, #ppa.filter(p => p.at(0) == "risc8").first().at(4)% on
+#raw("risc8"), has none of our cells on either worst path: it is a different mapping.
 Gate-level simulation of SPM and of Tutorial 2's multiplier on their mapped netlists:
 #grab("/results/gls/gls.txt", "(\\d+ of \\d+) netlist/testbench runs PASS") runs pass, and each of the three
 broken cases fails as it must (#f("results/gls/gls.txt")).
@@ -518,10 +526,17 @@ with one break and one gate column more than HD); `mux2_1` absorbs its two break
 *Use.* The #forced.len() cells of @rt are the same finding seen from the mapper: where HD has a smaller
 cell for the function, or covers it with two or three cells, ABC does not choose ours. That includes
 `f0eef`, a cell of Option 2's own final set (@freq).
+#let spm = "/results/design_ours_paths.txt"
 Mapped onto HD plus our cells, SPM times at
 #grab("/results/design_use.txt", "worst path ([\\d.]+) ns") ns against
-#grab("/results/spm_design_level.txt", "(?m)^hd\\s+worst path ([\\d.]+) ns") ns on HD alone: our cells make
-this design slower, which is the measurement and not a reason to change it.
+#grab("/results/spm_design_level.txt", "(?m)^hd\\s+worst path ([\\d.]+) ns") ns on HD alone, but it is
+not the same path: with our cells the worst path starts at an input, and the
+#grab(spm, "buffers on it: (\\d+)") buffers ABC put on that input take
+#grab(spm, "buffers on it: \\d+ \\(([\\d.]+) ns") ns of it, the one cell of ours on it
+#grab(spm, "(?m)^worst\\s+hd_plus_ours(?:\\s+[\\d.]+){3}\\s+([\\d.]+)") ns. Between registers the design
+times at #grab(spm, "(?m)^register to register\\s+hd_plus_ours\\s+([\\d.]+)") ns with our cells against
+#grab(spm, "(?m)^register to register\\s+hd\\s+([\\d.]+)") ns without (#f("results/design_ours_paths.txt")).
+The slower worst path is the buffering of one input in a different mapping, not the delay of our cells.
 
 == Sizing (Option 1)
 
@@ -727,8 +742,8 @@ hash of the ngspice build is recorded today.
 knows nothing of diffusion breaks, met1 or the middle band, which is where real cells grow.
 *The Liberty file* gives an undelivered cell a delay scaled from `inv_1`, so a selection made before
 delivery is by area alone; no cell has more than one drive strength.
-*The two scripts* map for area with a relaxed delay target: worst delay rises on most of the designs
-(@ppa), and nothing in the selection would stop a cell that saves area and costs timing.
+*The two scripts* map for area with a relaxed delay target: the worst delay is whatever the chosen
+cells give (@ppa), and nothing in the selection would stop a cell that saves area and costs timing.
 *The mappings* were compared on six designs, with one run each; no variation between runs was measured,
 so a difference of a few cells between two libraries cannot be told from the mapper's noise (@area).
 
