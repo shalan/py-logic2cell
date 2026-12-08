@@ -786,6 +786,15 @@ not a set shown to save area.
 Its ngspice binary is not the one that characterized the committed Liberty files, so those files were
 checked again but not regenerated.
 
+#let bt = "/results/build_times.txt"
+*The delivered layouts.* Built again from their requests with the generator as it is now,
+#grab(bt, "shape for shape: (\\d+ of \\d+)") requests give the delivered layout shape for shape; the others
+give another layout, #grab(bt, "with another width: (\\d+)") of them with another width
+(#f("results/build_times.txt")). The delivered cells were built by earlier versions of the generator.
+They pass every check, and the areas and timing in this report are theirs, but they are not what the
+committed code builds, and they were not built again. All #grab(bt, "(\\d+) requests,") build in
+#grab(bt, "all cells: ([\\d.]+) min") min on #grab(bt, "on (\\d+) processors") processors.
+
 = Contributions
 
 #pending([Draft, not yet agreed by the members.], [The handout asks for a statement every member agrees
