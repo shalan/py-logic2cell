@@ -1,7 +1,12 @@
 """Cross-references of the AI logs (overview, Appendix B): every entry, commit and branch one log cites
 must exist.
 
-    python src/ai_log_check.py      -> results/ai_log_check.txt, results/ai_commit_audit.csv; exit 1 on a broken reference
+    python src/ai_log_check.py            -> results/ai_log_check.txt, results/ai_commit_audit.csv
+    python src/ai_log_check.py --check    the same check, nothing written (make test)
+    exit 1 on a broken reference that is not listed as open
+
+The two result files are a snapshot: they cannot include the commit that adds them, so the report names
+the commit it was made at.
 
 Checked:
   ids        unique in ai/use_log.md and in ai/mistakes_log.md;
@@ -97,21 +102,23 @@ def commit_audit(use: str) -> list[dict]:
     return audit
 
 
-def main() -> int:
+def main(write: bool = True) -> int:
     use, mistakes = USE.read_text(), MISTAKES.read_text()
     broken = broken_references(use, mistakes)
     listed = listed_open(OPEN.read_text()) if OPEN.exists() else set()
     unlisted = {k: v for k, v in broken.items() if k not in listed}
     stale = sorted(listed - set(broken))
     audit = commit_audit(use)
-    with AUDIT.open("w", newline="") as f:
-        w = csv.DictWriter(f, list(audit[0]))
-        w.writeheader()
-        w.writerows(audit)
+    if write:
+        with AUDIT.open("w", newline="") as f:
+            w = csv.DictWriter(f, list(audit[0]))
+            w.writeheader()
+            w.writerows(audit)
     marked = sum(bool(a["ai_trailer"]) for a in audit)
     explained = sum(bool(a["cited_by"]) and not a["ai_trailer"] for a in audit)
     no_commit = [r[0] for r in rows(use) if not re.search(HASH, r[-1])]
-    lines = [f"use log: {len(rows(use))} entries; mistakes log: {len(rows(mistakes))} entries",
+    lines = [f"as of commit {git('rev-parse', '--short', 'HEAD').stdout.strip()}",
+             f"use log: {len(rows(use))} entries; mistakes log: {len(rows(mistakes))} entries",
              f"broken references: {len(broken)}, of which listed in ai/open_references.md: {len(broken) - len(unlisted)}"]
     lines += [f"  {'open  ' if k in listed else 'BROKEN'} {k}: {v}" for k, v in sorted(broken.items())]
     lines += [f"  STALE  {k}: listed in ai/open_references.md but no longer broken" for k in stale]
@@ -119,10 +126,11 @@ def main() -> int:
               f"commits (all branches, merges left out): {len(audit)}; with an AI trailer: {marked}; "
               f"without one but cited by a use-log entry: {explained}; neither: {len(audit) - marked - explained}",
               f"result: {'FAIL' if unlisted or stale else 'PASS'}"]
-    OUT.write_text("\n".join(lines) + "\n")
-    print(OUT.read_text(), end="")
+    if write:
+        OUT.write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
     return 1 if unlisted or stale else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(write="--check" not in sys.argv[1:]))
