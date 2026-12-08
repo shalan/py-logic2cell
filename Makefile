@@ -47,6 +47,7 @@ test:             ## every test, including the broken cases in tests/broken/
 	$(PY) -m src.cell.characterize hd inv_1 --grid 2 --tag _test > /dev/null    # SA/SB of inv_1 for test_characterize, else it skips
 	$(PY) -m pytest -q tests
 	$(PY) src/frame_check.py
+	$(PY) src/ai_log_check.py > /dev/null     # cross-references of the AI logs; the report is results/ai_log_check.txt
 	@git status --porcelain | diff build/.before_test - \
 		|| (echo "make test changed files outside build/ (lines above): a test must not touch committed outputs" && exit 1)
 
