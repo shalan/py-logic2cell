@@ -318,6 +318,14 @@ Over all #grab("/results/char_validation.txt", "over (\\d+) entries") delay and 
 median |error| is #grab("/results/char_validation.txt", "median \\|error\\| ([\\d.]+)% over")% against a limit
 of #grab("/results/char_validation.txt", "\\(limit ([\\d.]+)%\\): PASS")%; with the stock ngspice it is
 #grab("/results/char_validation_stock.txt", "median \\|error\\| ([\\d.]+)% over")% and fails.
+#let out = "/results/char_validation_outliers.txt"
+#let top = grab-all(out, "(?m)^\\w+\\s+\\w+\\s+cell_\\w+\\s+([\\d.]+)\\s+[\\d.]+\\s+([\\d.]+)\\s+([\\d.]+)\\s+\\+([\\d.]+)%\\s+\\+([\\d.]+)").first()
+The largest errors in @cv are small differences on delays near zero:
+#grab(out, "entries\\.csv\\): (\\d+ of \\d+)") entries are off by more than 20%, all at a load under 1.5 fF,
+and the largest, +#top.at(3)%, is #top.at(4) ps on an HD delay of #top.at(2) ps at an input ramp of
+#fix(top.at(0), 1) ns. Over all delay entries the difference is
+#grab(out, "delay entries: median ([\\d.]+) ps") ps at the median and
+#grab(out, "delay entries: median [\\d.]+ ps, largest ([\\d.]+) ps") ps at most (#f("results/char_validation_outliers.txt")).
 Tutorial 4's SPM, mapped onto HD plus our cells, uses
 #grab("/results/design_use.txt", "free: (\\d+) instances") of them and passes its testbench
 (#f("results/design_use.txt")).
@@ -598,9 +606,19 @@ stock one (#f("results/ngspice_builds.txt")), and the median error moves across 
 *Design level.* With HD's six reference cells replaced by our characterization, SPM's worst path changes
 by #grab("/results/spm_design_level.txt", "(?m)^ours\\s+worst path [\\d.]+ ns \\(([-+][\\d.]+)% against hd\\)")%
 (#f("results/spm_design_level.txt")).
-*Power* is measured and written into the Liberty files, but it is not yet accurate (@cv): the internal
-energy of the multi-input cells is off by a fixed amount at the smallest loads, and leakage is two to four
-times lower than HD's in every state, the pattern of another release of the device models.
+#let pv = "/results/power_validation.txt"
+*Power* is measured and written into the Liberty files. Leakage was two to four times lower than HD's in
+every state (median |error|
+#grab(pv, "(?m)^leakage_tt_models\\s+\\d+ entries\\s+median \\|error\\|\\s+([\\d.]+)%")%) while it was
+measured with the `tt` transistor models of the timing runs. The PDK ships typical-leakage models
+(`tt_leak`) beside them, and with those the median |error| is
+#grab(pv, "(?m)^leakage\\s+\\d+ entries\\s+median \\|error\\|\\s+([\\d.]+)%")%, the largest
+#grab(pv, "(?m)^leakage\\s+\\d+ entries.*largest ([-+][\\d.]+)%")% in one state of
+#raw(grab(pv, "(?m)^leakage\\s+\\d+ entries.*largest [-+][\\d.]+% at (\\w+)")) (@cv,
+#f("results/power_validation.txt")). The characterizer uses them from now on; the delivered Liberty
+files that hold power were written before and still hold the lower leakage, with a note that says so. The
+internal energy of the multi-input cells is still off by a fixed amount at the smallest loads (@cv),
+and its cause was not found.
 
 == Function (Option 1)
 

@@ -1,4 +1,5 @@
 commit,date,ai_trailer,cited_by,subject
+5868ab2,2026-12-08,Claude Code/Claude Fable 5.2,,Name the commit of MS-011 and rebuild the reports
 fac90e0,2026-12-08,Claude Code/Claude Fable 5.2,MS-011,Measure the mapper's own variation and compare the saving with it (#12)
 9da88ef,2026-12-08,Claude Code/Claude Fable 5.2,,Name the commit of MS-010 and rebuild the reports
 1be58fa,2026-12-08,Claude Code/Claude Fable 5.2,MS-010,"Time the designs with a driving cell and loads, and say what a change in delay means (#11)"
