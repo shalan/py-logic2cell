@@ -5,6 +5,8 @@
         -> results/recheck.csv        each result beside the one in cells/<name>/report.json
 
 For when a check changes: every committed cell is checked with the current code without building it again.
+built_with is the stamp in the cell's response (the commit at build time; before "-dirty" was added it
+did not show uncommitted code), checked_with is the code that ran this check.
 A cell that was compared with an installed HD cell is also checked against that cell's netlist.
 """
 
@@ -17,6 +19,7 @@ import sys
 from pathlib import Path
 
 from src.cell import verify
+from src.cell.build import tool_version
 from src.cell.compare import hd_reference
 from src.paths import PREFIX
 
@@ -45,6 +48,8 @@ def recheck(name: str) -> dict:
         hd_dir = hd_reference(WORK / "hd", hd.removeprefix(PREFIX))
         row["lvs_vs_hd"] = "match" if verify.lvs(folder, f"{name}_lvs", name, str(hd_dir / f"{hd}.spice"), hd) else "fail"
         row["lvs_vs_hd_committed"] = report["compare"]["lvs_vs_hd"]
+    row["built_with"] = json.loads((source / "response.json").read_text()).get("tool_version", "")
+    row["checked_with"] = tool_version()
     row["same"] = all(row[k] == row[f"{k}_committed"] for k in (*KEYS, "lvs_vs_hd") if k in row)
     return row
 
@@ -55,7 +60,8 @@ def main(names: list[str]) -> int:
     for name in names:
         rows.append(recheck(name))
         print(rows[-1], flush=True)
-    columns = ["cell", *KEYS, "lvs_vs_hd", *(f"{k}_committed" for k in (*KEYS, "lvs_vs_hd")), "same"]
+    columns = ["cell", *KEYS, "lvs_vs_hd", *(f"{k}_committed" for k in (*KEYS, "lvs_vs_hd")), "same",
+               "built_with", "checked_with"]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", newline="") as f:
         writer = csv.DictWriter(f, columns, restval="")
