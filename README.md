@@ -54,6 +54,7 @@ Option 2: map the designs onto the usable and reduced HD libraries (Table 1) →
 | `python -m src.hd.classes`                         | HD Liberty                                | `results/hd/hd_classes.csv`                                                             |
 | `python -m src.hd.table4`                          | HD Liberty                                | `results/table4.txt`                                                                    |
 | `python -m src.map_library.table5`                | designs and reduced/extended Liberty      | `results/table5.csv`, `results/table5_cec.txt`, `build/equiv/*.log`, `build/equiv/*.cec.log` |
+| `python src/ai_log_check.py` | `ai/use_log.md`, `ai/mistakes_log.md`, the git history | every entry, commit and branch the logs cite must exist, or be listed in `ai/open_references.md`: `results/ai_log_check.txt`; every commit with its AI trailer and the entries that cite it: `results/ai_commit_audit.csv` |
 | `python -m src.common.versions` | the containers and the host | the version of every tool the flow runs: `results/tool_versions.txt` (also run by `make check`) |
 | `python -m src.cell.recheck [cell ...]` | the delivered cells in `cells/` | DRC, extraction, LVS and RC-LVS run again on each committed layout without building it: `results/recheck.csv`, netlists and logs in `build/recheck/` |
 | `scripts/run_checks.sh`                            |                                           | frame, layer and front-end check logs in `results/`                                     |
