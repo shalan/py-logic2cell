@@ -37,6 +37,10 @@
 #let all-raw = classes.find(r => r.design == "all" and r.aig == "raw")
 #let pitch = row(rules, "what", "gate pitch over a contacted column")
 #let pitch-shared = row(rules, "what", "gate pitch over shared diffusion")
+// both layouts of every Table 6 pair, measured from their shapes (src/cell/wider.py)
+#let shapes = rows("/results/wider_than_hd.csv")
+#let shape(cell, layout) = shapes.filter(r => r.cell == "dd2_gc1__" + cell and r.layout == layout).first()
+#let hd-shapes = shapes.filter(r => r.layout == "hd")
 #let cec-lines = (read("/results/table5_cec.txt") + read("/results/table5_real_cec.txt")).split("\n").filter(l => l != "")
 #let um2 = [µm²]
 
@@ -461,7 +465,7 @@ At a break the diffusion ends half a contact and licon.5a past its last contact 
 diff/tap.3 later, so two contact centres sit where shared diffusion would have one, which is a little more
 than one site per break. That accounts for `xor2_1`'s extra width
 (#row(t6, "cell", "dd2_gc1__xor2_1").sites_ours sites against #row(t6, "cell", "dd2_gc1__xor2_1").sites_hd,
-with one break more than HD); `mux2_1` absorbs its two breaks and stays at HD's width.
+with one break and one gate column more than HD); `mux2_1` absorbs its two breaks and stays at HD's width.
 
 == Comparison with HD (Option 1) <cmp>
 
@@ -473,19 +477,28 @@ with one break more than HD); `mux2_1` absorbs its two breaks and stays at HD's 
     The six reference cells match HD's transistors, including every W and L, and its frame (@ref); the rows
     the handout marks "must match" all match. The differences are these.
     *Gate order* differs in #reordered.map(r => raw(r.at(0))).join(", "): another Euler path of the same
-    network, which costs no width. *Pin position:* HD contacts some inputs of `a21oi_1` and `o21ai_1` in a
-    diffusion row band, and ours are all in the npc band. *Gate pitch* follows from that. *Capacitance on
+    network, which costs no width. *Pin position:* HD contacts an input of `o21ai_1` beside the PMOS row,
+    and ours are all in the npc band. *Gate pitch* follows from that. *Capacitance on
     Y and on the inputs* differs by a few percent with the wiring. Of these, only the pin position costs
     area, and only in `o21ai_1`; none costs delay beyond the characterizer's own error (@cv).
     Among all the test cells of @t6, two kinds of difference cost something.
 
-    *Area.* `o21ai_1` and `o22ai_1` are one site wider than HD. HD puts some input contacts in a diffusion
-    row band, outside the npc band where Table 2 of the handout requires input pins; with every pin in the
-    npc band, a contact needs a wider gate pitch (the figure shows `o21ai_1`: HD's third input is contacted
-    beside the PMOS row). `maj3_1` is one site wider because the placer widens columns beyond
-    #pitch.value µm until every poly contact and crossing finds room, and for this cell the narrowest plan
-    it found has every column widened; HD's gates sit mostly at the #pitch-shared.value µm pitch of shared
-    diffusion. `xor2_1` is the break of @ordering.
+    *Area.* Four cells are wider than HD's. Both layouts of each were measured from their shapes
+    (#f("results/wider_than_hd.txt")), and HD does three things the generator does not.
+    It contacts an input outside the npc band, where Table 2 of the handout requires input pins: in
+    #hd-shapes.filter(r => int(r.contacts_outside_band) > 0).len() of the #hd-shapes.len() cells, one of
+    them `o21ai_1` (the figure: its third input is contacted beside the PMOS row).
+    It bends gates between the rows, so that the two rows have different pitches and a contact fits
+    where one row is tight: in #hd-shapes.filter(r => int(r.bent_gates) > 0).len() cells, among them
+    `o22ai_1` (#shape("o22ai_1", "hd").bent_gates of its #shape("o22ai_1", "hd").columns gates), whose
+    contacts are all in the band. Ours are straight, with one pitch for both rows.
+    And it joins the gates of one input in poly and contacts them once: `maj3_1` has
+    #shape("maj3_1", "hd").poly_contacts contacts for #shape("maj3_1", "hd").columns gates, where ours
+    contacts each of its #shape("maj3_1", "ours").columns gates and every column is wider than
+    #pitch.value µm, so HD's #shape("maj3_1", "hd").transistors transistors take less room than our
+    #shape("maj3_1", "ours").transistors. `xor2_1` is another network:
+    #shape("xor2_1", "ours").transistors transistors against HD's #shape("xor2_1", "hd").transistors, with one
+    gate column and one diffusion break more (@ordering).
 
     *Delay.* Where a cell is as wide as HD its slowest arc is within
     #fix(calc.max(..t6.filter(r => r.extra_sites == "0" and r.lvs_vs_hd == "match").map(r => calc.abs(float(r.delay_diff_pct)))), 1)%
