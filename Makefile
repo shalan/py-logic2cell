@@ -52,7 +52,7 @@ test:             ## every test, including the broken cases in tests/broken/
 		|| (echo "make test changed files outside build/ (lines above): a test must not touch committed outputs" && exit 1)
 
 
-all:              ## the whole flow with estimated areas (about 20-30 min)
+all:              ## the whole flow with estimated areas (hours: the 32 cell builds alone take about 27 min on 18 processors, results/build_times.txt)
 	$(PY) -m src.map_library.table1
 	$(PY) -m src.aig.aigs
 	$(PY) -m src.hd.table4
