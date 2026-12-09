@@ -29,6 +29,10 @@
 #let passed = rt.filter(r => r.round_trip == "pass")
 #let forced = rt.filter(r => r.round_trip == "forced only")
 #let placed = cover.filter(r => r.status == "placed")
+// the sweep places the classes whose network is small enough and records the others as not tried
+#let tried = cover.filter(r => r.status != "not tried")
+#let tried-most = calc.max(..tried.map(r => int(r.transistors)))
+#let nets = "/results/networks.txt"
 #let all-abc = classes.find(r => r.design == "all" and r.aig == "abc")
 #let all-raw = classes.find(r => r.design == "all" and r.aig == "raw")
 #let pitch = row(rules, "what", "gate pitch over a contacted column")
@@ -94,9 +98,10 @@ What was built: #recheck.len() delivered layouts, all clean in DRC and matching 
 #real.len() new cells with which the six required designs map to
 #total.new_best_um2 #um2 instead of #total.baseline_best_um2 #um2, #total.reduction_percent% smaller, every
 mapping proven equivalent by ABC (#f("results/table5_best_real.csv")).
-The saving is small, and @area explains why; the generator draws only #placed.len() of the
-#cover.len() classes of four-input functions it was swept over (#f("results/coverage.csv")), which is the
-main limit of the work.
+The saving is small, and @area explains why. The generator gives every function of up to four inputs a
+network (#f("results/networks.txt")), but of the #cover.len() classes of four-input functions it draws
+#placed.len() of the #tried.len() it was tried on (#f("results/coverage.csv")), which is the main limit of
+the work.
 
 = Method
 
@@ -681,11 +686,18 @@ The most frequent classes of all are the plainest case: #ex.top.occurrences occu
 
 = Limitations
 
-*The generator.* It draws #placed.len() of the #cover.len() classes it was swept over
-(#f("results/coverage.csv")); the rest are refused by the network builder, which splits a function only into
-input inverters, one complex stage and an output inverter. This is why
+*The generator.* Every one of the #grab(nets, "constants left out: (\\d+)") functions of four inputs gets a
+network that is right at switch level (#f("results/networks.txt")), in up to
+#grab(nets, "Shannon split: .* at most (\\d+) stages") stages. A layout is another matter. Of the
+#cover.len() classes of four-input functions, the #tried.len() whose network has at most #tried-most
+transistors were tried and #placed.len() were placed (#f("results/coverage.csv"), placement only, no DRC
+or LVS); #tried.filter(r => r.reason.starts-with("no layout within")).len() were stopped by the sweep's time
+limit and the rest were refused: a network of more than
+three stages is laid out stage by stage in one row, and most orders of its stages leave no room between
+the rows for the wires that join them. When the candidates were chosen the builder knew only input
+inverters around one stage, which is why
 #cands.filter(r => r.buildable == "no").len() of the #cands.len() candidate classes could only be estimated
-and never measured. It cannot draw rows with different gate orders, double-height cells, or a stage too
+and never measured; that filter and the area model have not been run again. It cannot draw rows with different gate orders, double-height cells, or a stage too
 dense for one li1 track in the middle band. Four cells are wider than HD's (@cmp), and one
 candidate, `f02ab`, has a verified layout but no Liberty view.
 
