@@ -54,7 +54,8 @@ Option 2: map the designs onto the usable and reduced HD libraries (Table 1) →
 | `python -m src.hd.classes`                         | HD Liberty                                | `results/hd/hd_classes.csv`                                                             |
 | `python -m src.hd.table4`                          | HD Liberty                                | `results/table4.txt`                                                                    |
 | `python -m src.map_library.table5`                | designs and reduced/extended Liberty      | `results/table5.csv`, `results/table5_cec.txt`, `build/equiv/*.log`, `build/equiv/*.cec.log` |
-| `python src/ai_log_check.py` | `ai/use_log.md`, `ai/mistakes_log.md`, the git history | every entry, commit and branch the logs cite must exist, or be listed in `ai/open_references.md`: `results/ai_log_check.txt`; every commit with its AI trailer and the entries that cite it: `results/ai_commit_audit.csv` |
+| `python src/ai_log_check.py` | `ai/use_log.md`, `ai/mistakes_log.md`, the git history | every entry, commit and branch the logs cite must exist, or be listed in `ai/open_references.md`: `results/ai_log_check.txt`; every commit with its AI trailer and the entries that cite it: `results/ai_commit_audit.csv`; entries and mistakes per member and tool, which the AI report reads: `results/ai_use_by_member.csv`, `results/ai_mistakes_by_member.csv` |
+| `make report` (`python src/report_build.py`) | `report/report.typ`, `report/ai_report.typ`, `report/lib.typ` and the files in `results/` | `report/report.pdf` (at most 12 pages) and `report/ai_report.pdf` (4 to 8 pages), compiled with Typst. The sources hold no result typed by hand: a table is read from its CSV file and a number in a sentence is looked up in its file, so the build stops if a file no longer holds what a sentence quotes. `--check` compiles to a temporary file only |
 | `python -m src.common.versions` | the containers and the host | the version of every tool the flow runs: `results/tool_versions.txt` (also run by `make check`) |
 | `python -m src.cell.recheck [cell ...]` | the delivered cells in `cells/` | DRC, extraction, LVS and RC-LVS run again on each committed layout without building it: `results/recheck.csv`, netlists and logs in `build/recheck/` |
 | `scripts/run_checks.sh`                            |                                           | frame, layer and front-end check logs in `results/`                                     |
@@ -143,6 +144,8 @@ Option 2: map the designs onto the usable and reduced HD libraries (Table 1) →
 ## 8. AI use
 
 AGENTS.md · ai/use_log.md · ai/mistakes_log.md · report/ai_report.pdf
+
+The AI report is built from the two logs (`make report`). It reports what the logs record, and marks the four things the handout asks for that no log holds and only the members can write: cost, time saved and lost, the decision never handed to an AI, and what to do next time. The Contributions section of `report/report.pdf` is likewise a draft from the logs until every member has agreed to it.
 
 ## 9. Limitations
 

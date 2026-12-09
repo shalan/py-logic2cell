@@ -1,7 +1,9 @@
 # Option 1: from a Boolean function to an HD cell
 
-Source for the Option 1 sections of `report.pdf` (Option 1 handout, section 8.3). Every number is copied
-from the file named next to it; regenerate that file and copy again, never edit a number by hand.
+The longer text that the Option 1 sections of `report.pdf` were condensed from (Option 1 handout, section 8.3).
+`report.pdf` itself is built from `report/report.typ`, which reads every number from its file in `results/`
+(`make report`). In this file the numbers were copied by hand from the file named next to each, so where
+the two disagree, `report.typ` and the file in `results/` are right.
 
 ## Method
 
