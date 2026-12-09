@@ -14,7 +14,8 @@ HD's cells carry SkyWater's power tables. Ours carry the power our characterizer
 since src.cell.liberty_write writes power (WRITE_POWER) has it in its group of the real library already, and
 the group of one delivered before is rewritten from its characterization (build/cells/<name>/<name>_timing.json)
 into build/libs/hd_reduced_real_power.lib. Against HD that power is off by 0.79% on inv_1 and 15 to 19% on the
-multi-input cells, and leakage by 2 to 4x (results/power_validation.txt), so the power of our cells is reported
+multi-input cells, and leakage by 2 to 4x: the final set's cells were characterized with the tt models, before
+leakage was measured with the tt_leak models (results/power_validation.txt), so the power of our cells is reported
 apart: their share of each design's total, and the total's uncertainty from them (20% of their internal and
 switching power, 4x their leakage).
 
