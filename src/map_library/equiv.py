@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from src.common.yosys import run
+from src.common.yosys import ROOT, run
 
 PASS = re.compile(r"^Networks are equivalent\b", re.M)
 REGISTER = re.compile(r"(?:REG)?\$?_(DFF|DFFSR|ALDFF|DLATCH)\w*_")
@@ -141,6 +141,7 @@ def compare(stem: Path | str) -> tuple[bool, str]:
         output = run(["yosys-abc", "-c", f"cec {files[0]} {files[1]}"])
     except RuntimeError as error:
         output = str(error)
+    output = output.replace(f"{ROOT}/", "")       # the log is committed: paths inside the repo, not the machine's
     ok = bool(PASS.search(output)) and "NOT EQUIVALENT" not in output.upper()
     lines = [l for l in output.splitlines() if l.strip()]
     said = [l for l in lines if re.search(r"NOT EQUIVALENT|Verification failed|UNDECIDED|different|has failed|rror", l)]

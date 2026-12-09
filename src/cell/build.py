@@ -498,6 +498,9 @@ def build(request_path: Path, hd: str | None = None, style: str = "handout", pla
     out.mkdir(parents=True, exist_ok=True)
     shutil.copy(work / f"{name}.gds", out / "cell.gds")
     shutil.copy(work / f"{name}.spice", out / "cell.spice")
+    for suffix, target in (("_lvs.spice", "cell_extracted.spice"), ("_pex.spice", "cell_extracted_rc.spice")):
+        if (work / f"{name}{suffix}").exists():     # the netlists LVS, RC-LVS and the simulations read
+            shutil.copy(work / f"{name}{suffix}", out / target)
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     if hd:
         shutil.copy(work / f"{name}_vs_hd.png", out / "vs_hd.png")

@@ -9,6 +9,7 @@ With --real, the library is build/libs/hd_reduced_real.lib (src.hd.liberty_write
 
         -> build/equiv/<design>_<library>_<script>.cec.log   what ABC's cec printed, and the verdict
         -> results/table5_cec.txt                             the verdict line of each of those logs
+        -> results/mapped/<design>_<library>_<script>.{v,log,cec.log}   the netlists and logs, committed
 
 The equivalence result is ABC's ``cec`` on two networks: the design before mapping and the mapped
 netlist with its cells replaced by their Liberty functions (src.map_library.equiv).
@@ -18,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -31,6 +33,7 @@ from src.map_library.table1 import DESIGNS, LIBS, SCRIPTS, check_log
 OUT = ROOT / "results/table5.csv"
 OUT_REAL = ROOT / "results/table5_real.csv"
 WORK = ROOT / "build/equiv"
+MAPPED = ROOT / "results/mapped"
 COLUMNS = [
     "design",
     "script",
@@ -158,6 +161,14 @@ def main(argv: list[str] | None = None) -> None:
     evidence = [f"{design} {script} {name}: {Path(f'{WORK}/{design}_{name}_{script}.cec.log').read_text().splitlines()[-1]}"
                 for design in DESIGNS for script in "AB" for name in libs]
     out.with_name(out.stem + "_cec.txt").write_text("\n".join(evidence) + "\n")
+    # the deliverable of the handout's section 9.2: every mapped netlist, and the log of every mapping and
+    # equivalence check, kept in results/ because build/ is not committed
+    MAPPED.mkdir(parents=True, exist_ok=True)
+    for design in DESIGNS:
+        for script in "AB":
+            for name in libs:
+                for suffix in (".v", ".log", ".cec.log"):
+                    shutil.copy(f"{WORK}/{design}_{name}_{script}{suffix}", MAPPED / f"{design}_{name}_{script}{suffix}")
     with out.open("w", newline="") as output:
         writer = csv.writer(output)
         writer.writerow(COLUMNS)
